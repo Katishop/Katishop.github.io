@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Créateur de fichier (via Node.js)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f3f3;
+      padding: 40px;
+    }
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+    }
+    input, textarea, button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px;
+    }
+    #result {
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Créer un fichier</h2>
+    <form id="fileForm">
+      <input type="text" id="filename" placeholder="Nom du fichier" required>
+      <input type="text" id="extension" placeholder="Extension (ex: txt, js, html)" required>
+      <textarea id="content" placeholder="Contenu du fichier"></textarea>
+      <button type="submit">Créer</button>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // URL de ton serveur Node.js (change-la avec l’URL Replit ou autre)
+    const API_URL = "https://ton-projet.replit.app/create-file";
+    // en local : const API_URL = "http://localhost:3000/create-file";
+
+    const form = document.getElementById('fileForm');
+    const resultDiv = document.getElementById('result');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const filename = document.getElementById('filename').value;
+      const extension = document.getElementById('extension').value;
+      const content = document.getElementById('content').value;
+
+      resultDiv.textContent = "Création du fichier...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ filename, extension, content })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          resultDiv.textContent = "✅ " + data.message;
+        } else {
+          resultDiv.textContent = "❌ " + (data.message || "Erreur inconnue");
+        }
+      } catch (err) {
+        resultDiv.textContent = "❌ Erreur de connexion au serveur Node.js";
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
